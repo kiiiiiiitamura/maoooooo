@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>株式投資ゲーム</title>
+
+<style>
+
+body{
+font-family:sans-serif;
+text-align:center;
+background:#eef2f7;
+}
+
+h1{
+margin-top:30px;
+}
+
+.box{
+background:white;
+width:420px;
+margin:20px auto;
+padding:20px;
+border-radius:10px;
+box-shadow:0 0 10px rgba(0,0,0,0.1);
+}
+
+button{
+padding:10px 20px;
+margin:10px;
+font-size:16px;
+}
+
+input{
+padding:6px;
+}
+
+</style>
+</head>
+
+
+<body>
+
+<h1>株式投資シミュレーション</h1>
+
+<div class="box">
+
+<p>所持金  
+<b id="money"></b> 円</p>
+
+<p>
+証券コード  
+<input id="code" placeholder="7203">
+</p>
+
+<p>
+株数  
+<input id="amount" type="number">
+</p>
+
+<button onclick="buy()">買う</button>
+<button onclick="sell()">売る</button>
+<button onclick="nextDay()">1日進む</button>
+
+</div>
+
+
+<div class="box">
+
+<h2>株価</h2>
+<ul id="prices"></ul>
+
+</div>
+
+
+<div class="box">
+
+<h2>保有株</h2>
+<ul id="stocks"></ul>
+
+</div>
+
+
+
+<script>
+
+let money = 10000000
+
+// 実在企業
+let companies = {
+
+7203:{name:"トヨタ",price:3000},
+6758:{name:"ソニー",price:13000},
+9984:{name:"ソフトバンクG",price:8000},
+8306:{name:"三菱UFJ",price:1500},
+9432:{name:"NTT",price:180},
+7974:{name:"任天堂",price:8500},
+6861:{name:"キーエンス",price:65000}
+
+}
+
+let portfolio = {}
+
+function update(){
+
+document.getElementById("money").innerText = money.toLocaleString()
+
+let priceList = document.getElementById("prices")
+priceList.innerHTML=""
+
+for(let code in companies){
+
+let li=document.createElement("li")
+
+li.innerText =
+code+" "+companies[code].name+
+" : "+companies[code].price.toLocaleString()+"円"
+
+priceList.appendChild(li)
+
+}
+
+let stockList=document.getElementById("stocks")
+stockList.innerHTML=""
+
+for(let code in portfolio){
+
+let li=document.createElement("li")
+
+li.innerText =
+code+" "+companies[code].name+
+" : "+portfolio[code]+"株"
+
+stockList.appendChild(li)
+
+}
+
+}
+
+
+function buy(){
+
+let code=document.getElementById("code").value
+let amount=parseInt(document.getElementById("amount").value)
+
+if(!companies[code]){
+alert("銘柄がありません")
+return
+}
+
+let price = companies[code].price
+let cost = price*amount
+
+if(cost>money){
+alert("お金が足りません")
+return
+}
+
+money-=cost
+
+if(!portfolio[code]){
+portfolio[code]=0
+}
+
+portfolio[code]+=amount
+
+update()
+
+}
+
+
+function sell(){
+
+let code=document.getElementById("code").value
+let amount=parseInt(document.getElementById("amount").value)
+
+if(!portfolio[code] || portfolio[code]<amount){
+alert("株が足りません")
+return
+}
+
+let price=companies[code].price
+
+money+=price*amount
+
+portfolio[code]-=amount
+
+update()
+
+}
+
+
+function nextDay(){
+
+for(let code in companies){
+
+let change = 1 + (Math.random()-0.5)*0.08
+
+companies[code].price =
+Math.floor(companies[code].price*change)
+
+}
+
+update()
+
+}
+
+
+update()
+
+</script>
+
+</body>
+</html>
